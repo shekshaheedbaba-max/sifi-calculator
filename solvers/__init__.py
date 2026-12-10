@@ -1,6 +1,6 @@
 """Computational solver modules for the SIFI Calculator Streamlit app."""
 
-from .linear_algebra import run_pca, solve_eigen, solve_iterative_system
+from .linear_algebra import run_pca, solve_dc_power_grid, solve_eigen, solve_iterative_system
 from .ode_solvers import (
     simulate_battery_cooling,
     simulate_resonance,
@@ -23,6 +23,7 @@ from .scientific import (
 __all__ = [
     "solve_eigen",
     "solve_iterative_system",
+    "solve_dc_power_grid",
     "run_pca",
     "solve_root",
     "solve_irr",

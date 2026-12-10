@@ -469,3 +469,77 @@ def run_pca(df: pd.DataFrame) -> dict[str, Any]:
         "standardized_df": standardized_df,
         "covariance_matrix": cov_matrix.tolist(),
     }
+
+
+@st.cache_data
+def solve_dc_power_grid(
+    conductance_matrix: Sequence[Sequence[float]] | np.ndarray,
+    rhs_vector: Sequence[float] | np.ndarray,
+    slack_voltage: float = 400.0,
+    method: str = "gauss_seidel",
+    tol: float = 1e-6,
+    max_iter: int = 100,
+) -> dict[str, Any]:
+    """Solve DC microgrid nodal bus voltages (Volts) and resistive losses (kW).
+
+    Uses iterative splitting (Gauss-Seidel / Jacobi) on G * V = b, deriving
+    inter-bus line losses P_ij = g_ij * (V_i - V_j)^2 and slack feeder losses
+    from excess diagonal conductance g_i_slack = G_ii - sum_{j!=i} |G_ij|.
+    """
+    res = solve_iterative_system(conductance_matrix, rhs_vector, method=method, tol=tol, max_iter=max_iter)
+    G_arr = _validate_square_matrix(conductance_matrix)
+    voltages = np.asarray(res["solution"], dtype=float)
+    n = G_arr.shape[0]
+
+    branch_losses_kw = 0.0
+    feeder_losses_kw = 0.0
+    branch_rows: list[dict[str, Any]] = []
+
+    for i in range(n):
+        off_diag_abs = float(np.sum(np.abs(G_arr[i, :])) - abs(G_arr[i, i]))
+        g_slack = max(0.0, float(G_arr[i, i]) - off_diag_abs)
+        p_feeder_kw = (g_slack * (float(slack_voltage) - voltages[i]) ** 2) / 1000.0
+        feeder_losses_kw += p_feeder_kw
+
+        for j in range(i + 1, n):
+            g_ij = max(0.0, -0.5 * (float(G_arr[i, j]) + float(G_arr[j, i])))
+            if g_ij > 1e-12:
+                loss_kw = (g_ij * (voltages[i] - voltages[j]) ** 2) / 1000.0
+                branch_losses_kw += loss_kw
+                branch_rows.append(
+                    {
+                        "Line": f"Bus {i + 1} – Bus {j + 1}",
+                        "Conductance (S)": g_ij,
+                        "Voltage Drop (V)": abs(float(voltages[i] - voltages[j])),
+                        "Power Loss (kW)": loss_kw,
+                    }
+                )
+
+    bus_rows = [
+        {
+            "Bus": f"Bus {i + 1}",
+            "Voltage (V)": float(voltages[i]),
+            "Deviation from Nominal (%)": ((float(voltages[i]) - float(slack_voltage)) / float(slack_voltage)) * 100.0
+            if abs(slack_voltage) > 1e-12
+            else 0.0,
+        }
+        for i in range(n)
+    ]
+
+    total_loss_kw = branch_losses_kw + feeder_losses_kw
+    return {
+        **res,
+        "slack_voltage": float(slack_voltage),
+        "bus_voltages": voltages.tolist(),
+        "bus_df": pd.DataFrame(bus_rows),
+        "branch_df": pd.DataFrame(branch_rows),
+        "branch_losses_kw": float(branch_losses_kw),
+        "feeder_losses_kw": float(feeder_losses_kw),
+        "total_loss_kw": float(total_loss_kw),
+        "min_bus_voltage": float(np.min(voltages)),
+        "max_voltage_drop_pct": float(
+            np.max(np.abs(voltages - float(slack_voltage)) / abs(float(slack_voltage)) * 100.0)
+            if abs(slack_voltage) > 1e-12
+            else 0.0
+        ),
+    }

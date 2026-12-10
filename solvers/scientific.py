@@ -358,8 +358,12 @@ def convert_base(value_str: str, from_base: int) -> dict[str, Any]:
 
 
 @st.cache_data
-def analyze_statistics(data_array: Sequence[float] | np.ndarray | pd.Series | str) -> dict[str, Any]:
-    """Compute descriptive statistics, quartiles, skewness, and IQR outliers."""
+def analyze_statistics(
+    data_array: Sequence[float] | np.ndarray | pd.Series | str,
+    lsl: float | None = None,
+    usl: float | None = None,
+) -> dict[str, Any]:
+    """Compute descriptive stats, quartiles, skewness, IQR outliers, and Cp/Cpk capability."""
     if isinstance(data_array, str):
         tokens = [tok for tok in re.split(r"[\s,;]+", data_array.strip()) if tok]
         arr = np.asarray([float(tok) for tok in tokens], dtype=float)
@@ -397,22 +401,45 @@ def analyze_statistics(data_array: Sequence[float] | np.ndarray | pd.Series | st
     skewness = float(stats.skew(arr, bias=False)) if (n >= 3 and std_pop > 1e-15) else 0.0
     kurtosis = float(stats.kurtosis(arr, bias=False)) if (n >= 4 and std_pop > 1e-15) else 0.0
 
-    summary_df = pd.DataFrame(
-        [
-            {"Metric": "Count (n)", "Value": float(n)},
-            {"Metric": "Mean", "Value": mean_val},
-            {"Metric": "Median", "Value": median_val},
-            {"Metric": "Sample Variance (s²)", "Value": var_sample},
-            {"Metric": "Sample Std Dev (s)", "Value": std_sample},
-            {"Metric": "Population Variance (σ²)", "Value": var_pop},
-            {"Metric": "Population Std Dev (σ)", "Value": std_pop},
-            {"Metric": "Q1 (25%)", "Value": q1},
-            {"Metric": "Q3 (75%)", "Value": q3},
-            {"Metric": "IQR", "Value": iqr},
-            {"Metric": "Skewness", "Value": skewness},
-            {"Metric": "Excess Kurtosis", "Value": kurtosis},
-        ]
-    )
+    # Statistical Process Control (SPC) & Cp / Cpk process capability
+    ucl = mean_val + 3.0 * std_sample
+    lcl = mean_val - 3.0 * std_sample
+    cp: float | None = None
+    cpk: float | None = None
+    out_of_spec_count = 0
+    defect_rate_pct = 0.0
+
+    if lsl is not None and usl is not None and usl > lsl:
+        if std_sample > 1e-15:
+            cp = float((usl - lsl) / (6.0 * std_sample))
+            cpk = float(min((usl - mean_val) / (3.0 * std_sample), (mean_val - lsl) / (3.0 * std_sample)))
+        oos_mask = (arr < float(lsl)) | (arr > float(usl))
+        out_of_spec_count = int(np.sum(oos_mask))
+        defect_rate_pct = float((out_of_spec_count / n) * 100.0)
+
+    summary_rows = [
+        {"Metric": "Count (n)", "Value": float(n)},
+        {"Metric": "Mean", "Value": mean_val},
+        {"Metric": "Median", "Value": median_val},
+        {"Metric": "Sample Variance (s²)", "Value": var_sample},
+        {"Metric": "Sample Std Dev (s)", "Value": std_sample},
+        {"Metric": "Population Variance (σ²)", "Value": var_pop},
+        {"Metric": "Population Std Dev (σ)", "Value": std_pop},
+        {"Metric": "Q1 (25%)", "Value": q1},
+        {"Metric": "Q3 (75%)", "Value": q3},
+        {"Metric": "IQR", "Value": iqr},
+        {"Metric": "Skewness", "Value": skewness},
+        {"Metric": "Excess Kurtosis", "Value": kurtosis},
+    ]
+    if cp is not None and cpk is not None:
+        summary_rows.extend(
+            [
+                {"Metric": "Process Capability (Cp)", "Value": cp},
+                {"Metric": "Centered Capability (Cpk)", "Value": cpk},
+                {"Metric": "Out-of-Spec Defects (%)", "Value": defect_rate_pct},
+            ]
+        )
+    summary_df = pd.DataFrame(summary_rows)
 
     return {
         "count": n,
@@ -437,5 +464,13 @@ def analyze_statistics(data_array: Sequence[float] | np.ndarray | pd.Series | st
         "outlier_indices": outlier_indices,
         "skewness": skewness,
         "kurtosis": kurtosis,
+        "ucl": ucl,
+        "lcl": lcl,
+        "lsl": float(lsl) if lsl is not None else None,
+        "usl": float(usl) if usl is not None else None,
+        "cp": cp,
+        "cpk": cpk,
+        "out_of_spec_count": out_of_spec_count,
+        "defect_rate_pct": defect_rate_pct,
         "summary_df": summary_df,
     }

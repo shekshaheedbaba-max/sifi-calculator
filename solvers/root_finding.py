@@ -230,17 +230,19 @@ def solve_root(
 
 
 @st.cache_data
-def solve_irr(cash_flows: Sequence[float]) -> dict[str, Any]:
-    """Compute Internal Rate of Return (IRR) where NPV(r) = 0.
+def solve_irr(cash_flows: Sequence[float], discount_rate: float = 0.12) -> dict[str, Any]:
+    """Compute Internal Rate of Return (IRR), NPV at discount_rate, and Payback Period.
 
     Uses Newton-Raphson with analytical derivative and falls back to Brent's
-    method when needed, returning IRR (%) and NPV curve data.
+    method when needed, returning IRR (%), NPV (₹), Payback, and NPV curve data.
     """
     cf = np.asarray(cash_flows, dtype=float).reshape(-1)
     if cf.size < 2:
         raise ValueError("IRR requires at least two cash flows (initial outlay and future flow).")
     if not np.all(np.isfinite(cf)):
         raise ValueError("All cash flows must be finite numbers.")
+    if discount_rate <= -0.99:
+        raise ValueError("Discount rate must be greater than -99%.")
 
     non_zero = cf[cf != 0.0]
     has_sign_change = non_zero.size >= 2 and (np.any(non_zero > 0) and np.any(non_zero < 0))
@@ -326,12 +328,47 @@ def solve_irr(cash_flows: Sequence[float]) -> dict[str, Any]:
         }
     )
 
+    # Capital budgeting schedule: NPV at chosen discount_rate & Simple/Discounted Payback
+    npv_at_rate = npv(float(discount_rate))
+    discounted_cfs = cf / np.power(1.0 + float(discount_rate), periods)
+    cum_cf = np.cumsum(cf)
+    cum_dcf = np.cumsum(discounted_cfs)
+
+    def _compute_payback(cum_series: np.ndarray, flow_series: np.ndarray) -> float | None:
+        if cum_series[0] >= 0:
+            return 0.0
+        for idx in range(1, len(cum_series)):
+            if cum_series[idx] >= 0:
+                prev_cum = float(cum_series[idx - 1])
+                curr_flow = float(flow_series[idx])
+                frac = (-prev_cum / curr_flow) if abs(curr_flow) > 1e-12 else 0.0
+                return float((idx - 1) + max(0.0, min(1.0, frac)))
+        return None
+
+    simple_payback = _compute_payback(cum_cf, cf)
+    discounted_payback = _compute_payback(cum_dcf, discounted_cfs)
+
+    schedule_df = pd.DataFrame(
+        {
+            "Year": periods.astype(int),
+            "Cash Flow (₹)": cf,
+            "Cumulative CF (₹)": cum_cf,
+            "Discounted CF (₹)": discounted_cfs,
+            "Cumulative DCF (₹)": cum_dcf,
+        }
+    )
+
     return {
         "irr": irr_val,
         "irr_percent": irr_val * 100.0 if irr_val is not None else None,
         "converged": converged,
         "method_used": method_used,
         "npv_at_irr": npv(irr_val) if irr_val is not None else None,
+        "discount_rate": float(discount_rate),
+        "npv_at_discount_rate": npv_at_rate,
+        "simple_payback_years": simple_payback,
+        "discounted_payback_years": discounted_payback,
+        "schedule_df": schedule_df,
         "npv_curve_df": npv_curve_df,
         "message": message,
     }
