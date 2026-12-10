@@ -1,7 +1,8 @@
 """SIFI Calculator | Applied Math & Engineering Suite.
 
 Beginner-friendly, zero-typing-by-default Streamlit dashboard featuring a
-Light/Dark theme toggle, Academic Math Mode, and Real-World Industry Mode.
+high-contrast Light/Dark theme toggle, interactive App Map, live LaTeX
+equation previews, Academic Math Mode, and Real-World Industry Mode.
 """
 
 from __future__ import annotations
@@ -47,125 +48,175 @@ st.set_page_config(
 
 
 # ---------------------------------------------------------------------------
-# Theme CSS & Plotly Styling Helpers
+# Modern App UI & High-Contrast Light/Dark Theme CSS
 # ---------------------------------------------------------------------------
-def _inject_theme_css(is_dark: bool) -> None:
-    """Inject clean Light or Dark slate theme CSS without harsh neon colors."""
-    if is_dark:
-        st.markdown(
-            """
-            <style>
-                .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-                    background-color: #0F172A !important;
-                    color: #F8FAFC !important;
-                }
-                [data-testid="stSidebar"], [data-testid="stSidebar"] > div {
-                    background-color: #1E293B !important;
-                    color: #F8FAFC !important;
-                    border-right: 1px solid #334155;
-                }
-                .block-container { padding-top: 1.35rem; padding-bottom: 2.5rem; }
-                h1, h2, h3, h4, p, label, span, div {
-                    color: #F8FAFC;
-                }
-                .sifi-header {
-                    border-bottom: 1px solid #334155;
-                    padding-bottom: 0.75rem;
-                    margin-bottom: 1rem;
-                }
-                .sifi-badge {
-                    display: inline-block;
-                    font-size: 0.78rem;
-                    font-weight: 600;
-                    color: #93C5FD;
-                    background-color: #1E3A8A;
-                    border: 1px solid #3B82F6;
-                    border-radius: 999px;
-                    padding: 0.15rem 0.65rem;
-                    margin-bottom: 0.35rem;
-                }
-                .sifi-kpi-banner {
-                    background-color: #1E293B;
-                    border: 1px solid #334155;
-                    border-radius: 10px;
-                    padding: 0.7rem 1rem;
-                    margin-bottom: 1rem;
-                    font-size: 0.92rem;
-                    color: #E2E8F0;
-                }
-                div[data-testid="stMetric"] {
-                    background-color: #1E293B !important;
-                    border: 1px solid #334155 !important;
-                    border-radius: 8px;
-                    padding: 0.65rem 0.85rem;
-                }
-                div[data-testid="stExpander"] {
-                    background-color: #1E293B !important;
-                    border: 1px solid #334155 !important;
-                    border-radius: 8px;
-                }
-                input, textarea, [data-baseweb="select"] > div {
-                    background-color: #1E293B !important;
-                    color: #F8FAFC !important;
-                    border-color: #475569 !important;
-                }
-                .stButton > button, .stDownloadButton > button {
-                    border-radius: 8px;
-                    border: 1px solid #475569;
-                }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            """
-            <style>
-                .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
-                    background-color: #FFFFFF !important;
-                    color: #111827 !important;
-                }
-                [data-testid="stSidebar"], [data-testid="stSidebar"] > div {
-                    background-color: #F3F4F6 !important;
-                    color: #111827 !important;
-                    border-right: 1px solid #E5E7EB;
-                }
-                .block-container { padding-top: 1.35rem; padding-bottom: 2.5rem; }
-                .sifi-header {
-                    border-bottom: 1px solid #E5E7EB;
-                    padding-bottom: 0.75rem;
-                    margin-bottom: 1rem;
-                }
-                .sifi-badge {
-                    display: inline-block;
-                    font-size: 0.78rem;
-                    font-weight: 600;
-                    color: #1E40AF;
-                    background-color: #EFF6FF;
-                    border: 1px solid #BFDBFE;
-                    border-radius: 999px;
-                    padding: 0.15rem 0.65rem;
-                    margin-bottom: 0.35rem;
-                }
-                .sifi-kpi-banner {
-                    background-color: #F8FAFC;
-                    border: 1px solid #E2E8F0;
-                    border-radius: 10px;
-                    padding: 0.7rem 1rem;
-                    margin-bottom: 1rem;
-                    font-size: 0.92rem;
-                    color: #1E293B;
-                }
-                div[data-testid="stMetric"] {
-                    background-color: #F9FAFB;
-                    border: 1px solid #E5E7EB;
-                    border-radius: 8px;
-                    padding: 0.65rem 0.85rem;
-                }
-            </style>
-            """,
-            unsafe_allow_html=True,
-        )
+def _inject_theme_css(is_dark: bool = False) -> None:
+    """Inject a clean, high-contrast Light Slate & Royal Blue theme."""
+    st.markdown(
+        """
+        <style>
+            :root, .stApp {
+                color-scheme: light !important;
+                --primary-color: #1D4ED8 !important;
+                --background-color: #F8FAFC !important;
+                --secondary-background-color: #FFFFFF !important;
+                --text-color: #0F172A !important;
+                --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+            }
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"], [data-testid="stMain"] {
+                background-color: #F8FAFC !important;
+                color: #0F172A !important;
+            }
+            [data-testid="stSidebar"], [data-testid="stSidebar"] > div, [data-testid="stSidebarContent"] {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border-right: 1px solid #E2E8F0 !important;
+            }
+            .block-container {
+                padding-top: 1.25rem;
+                padding-bottom: 2.5rem;
+                max-width: 1380px;
+            }
+            h1, h2, h3, h4, h5, h6, p, span, label, li, td, th, strong, em,
+            .katex, .katex *,
+            [data-testid="stMarkdownContainer"] *,
+            [data-testid="stWidgetLabel"] *,
+            .stRadio *, .stCheckbox *, .stSelectbox *, .stNumberInput *, .stSlider *, .stTextInput * {
+                color: #0F172A !important;
+            }
+            .stCaption, small, [data-testid="stCaptionContainer"] * {
+                color: #475569 !important;
+            }
+            code, pre {
+                background-color: #EFF6FF !important;
+                color: #1E3A8A !important;
+                border: 1px solid #BFDBFE !important;
+                padding: 0.12rem 0.4rem !important;
+                border-radius: 6px !important;
+            }
+            .sifi-header {
+                background: #FFFFFF !important;
+                border: 1px solid #E2E8F0 !important;
+                border-radius: 16px;
+                padding: 1.15rem 1.4rem;
+                margin-bottom: 1rem;
+                box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+            }
+            .sifi-badge {
+                display: inline-block;
+                font-size: 0.76rem;
+                font-weight: 700;
+                letter-spacing: 0.03em;
+                color: #1D4ED8 !important;
+                background-color: #EFF6FF !important;
+                border: 1px solid #93C5FD !important;
+                border-radius: 999px;
+                padding: 0.18rem 0.72rem;
+                margin-bottom: 0.45rem;
+            }
+            .sifi-guide-card {
+                background-color: #FFFFFF !important;
+                border: 1px solid #E2E8F0 !important;
+                border-radius: 14px;
+                padding: 0.9rem 1.1rem;
+                height: 100%;
+                box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            }
+            .sifi-preview-box {
+                background-color: #F1F5F9 !important;
+                border: 1px dashed #1D4ED8 !important;
+                border-radius: 12px;
+                padding: 0.55rem 0.9rem;
+                margin: 0.4rem 0 0.75rem 0;
+            }
+            div[data-testid="stMetric"] {
+                background-color: #FFFFFF !important;
+                border: 1px solid #E2E8F0 !important;
+                border-radius: 14px !important;
+                padding: 0.85rem 1rem !important;
+                box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04) !important;
+            }
+            div[data-testid="stMetricLabel"] * {
+                color: #475569 !important;
+                font-size: 0.78rem !important;
+                font-weight: 700 !important;
+                text-transform: uppercase;
+            }
+            div[data-testid="stMetricValue"] * {
+                color: #0F172A !important;
+                font-weight: 700 !important;
+            }
+            div[data-testid="stExpander"], details, summary, summary * {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border-color: #E2E8F0 !important;
+                border-radius: 12px !important;
+            }
+            div[data-baseweb="tab-list"] {
+                background-color: #FFFFFF !important;
+                padding: 6px;
+                border-radius: 14px;
+                border: 1px solid #E2E8F0 !important;
+                gap: 6px;
+            }
+            button[data-baseweb="tab"] {
+                background-color: transparent !important;
+                border-radius: 10px !important;
+                padding: 8px 16px !important;
+                font-weight: 600 !important;
+            }
+            button[data-baseweb="tab"] * {
+                color: #475569 !important;
+            }
+            button[data-baseweb="tab"][aria-selected="true"] {
+                background-color: #1D4ED8 !important;
+            }
+            button[data-baseweb="tab"][aria-selected="true"] * {
+                color: #FFFFFF !important;
+            }
+            input, textarea,
+            div[data-baseweb="input"] > div,
+            div[data-baseweb="base-input"],
+            div[data-baseweb="select"] > div {
+                background-color: #F8FAFC !important;
+                color: #0F172A !important;
+                -webkit-text-fill-color: #0F172A !important;
+                border-color: #CBD5E1 !important;
+                border-radius: 10px !important;
+            }
+            .stButton > button, .stDownloadButton > button {
+                background-color: #FFFFFF !important;
+                color: #0F172A !important;
+                border: 1px solid #CBD5E1 !important;
+                border-radius: 10px !important;
+                font-weight: 600 !important;
+                padding: 0.48rem 0.95rem !important;
+            }
+            .stButton > button:hover, .stDownloadButton > button:hover {
+                border-color: #1D4ED8 !important;
+                background-color: #EFF6FF !important;
+            }
+            .stButton > button[kind="primary"] {
+                background-color: #1D4ED8 !important;
+                border-color: #1D4ED8 !important;
+            }
+            .stButton > button[kind="primary"] * {
+                color: #FFFFFF !important;
+            }
+            div[data-testid="stAlert"], div[role="alert"], div[data-baseweb="notification"] {
+                background-color: #EFF6FF !important;
+                border: 1px solid #BFDBFE !important;
+                border-left: 4px solid #1D4ED8 !important;
+                border-radius: 12px !important;
+            }
+            div[data-testid="stAlert"] *, div[role="alert"] *, div[data-baseweb="notification"] * {
+                color: #0F172A !important;
+            }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 
 def _apply_plot_theme(
@@ -178,10 +229,10 @@ def _apply_plot_theme(
 ) -> go.Figure:
     """Apply consistent Light/Dark styling, top margin, and horizontal legend."""
     template = "plotly_dark" if is_dark else "plotly_white"
-    bg = "#0F172A" if is_dark else "#FFFFFF"
-    fg = "#F8FAFC" if is_dark else "#111827"
-    grid = "#334155" if is_dark else "#E5E7EB"
-    zero = "#64748B" if is_dark else "#9CA3AF"
+    bg = "#1E293B" if is_dark else "#FFFFFF"
+    fg = "#F8FAFC" if is_dark else "#0F172A"
+    grid = "#334155" if is_dark else "#E2E8F0"
+    zero = "#64748B" if is_dark else "#94A3B8"
 
     layout_kwargs: dict[str, Any] = {
         "title": dict(text=title, font=dict(size=15, color=fg), y=0.97, yanchor="top"),
@@ -190,7 +241,7 @@ def _apply_plot_theme(
         "plot_bgcolor": bg,
         "font": dict(color=fg),
         "margin": dict(l=15 if is_3d else 45, r=15 if is_3d else 20, t=70, b=40),
-        "legend": dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
+        "legend": dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0, font=dict(color=fg)),
     }
     if not is_3d:
         layout_kwargs["xaxis"] = dict(title=xaxis, showgrid=True, gridcolor=grid, zeroline=True, zerolinecolor=zero)
@@ -200,7 +251,6 @@ def _apply_plot_theme(
 
 
 def _download_csv(df: pd.DataFrame, filename: str, key: str) -> None:
-    """Render standardized CSV download button for solver output tables."""
     if df is None or df.empty:
         return
     st.download_button(
@@ -212,9 +262,14 @@ def _download_csv(df: pd.DataFrame, filename: str, key: str) -> None:
     )
 
 
-def _how_to_use_box(title: str, s1: str, s2: str) -> None:
-    """Render a beginner-friendly 2-sentence 'How to Use This Tool' callout."""
-    st.info(f"**How to Use This Tool — {title}:** {s1} {s2}")
+def _how_to_use_box(title: str, step1: str, step2: str, step3: str) -> None:
+    """Render a crystal-clear 3-step beginner guide at the top of every tab."""
+    st.info(
+        f"**Quick 3-Step Guide — {title}**\n\n"
+        f"1. **Pick or Load:** {step1}\n"
+        f"2. **Edit Values:** {step2}\n"
+        f"3. **Run & Read:** {step3}"
+    )
 
 
 def _tool_action_bar(tool_key: str) -> str | None:
@@ -229,11 +284,42 @@ def _tool_action_bar(tool_key: str) -> str | None:
     return None
 
 
+def _equation_builder_and_preview(
+    state_key: str,
+    label: str,
+    tokens: list[tuple[str, str]],
+    help_text: str,
+    preview_prefix: str = "",
+    preview_suffix: str = "",
+) -> str:
+    """Render a math input box with one-tap symbol buttons and a live textbook LaTeX preview."""
+    st.caption("**Tap to insert math symbols** (or type directly below):")
+    btn_cols = st.columns(len(tokens))
+    for idx, (btn_label, insert_str) in enumerate(tokens):
+        if btn_cols[idx].button(btn_label, key=f"{state_key}_tok_{idx}", use_container_width=True):
+            st.session_state[state_key] = f"{st.session_state.get(state_key, '')}{insert_str}"
+
+    expr_val = st.text_input(label, key=state_key, help=help_text)
+
+    # Live textbook preview so users immediately see if their formula is valid
+    try:
+        clean_preview = expr_val.replace("^", "**").strip()
+        if any(op in clean_preview for op in ("<=", ">=", "<", ">", "=")):
+            st.markdown(f"<div class='sifi-preview-box'><strong>Live Formula Preview:</strong> <code>{preview_prefix}{expr_val}{preview_suffix}</code></div>", unsafe_allow_html=True)
+        else:
+            parsed = sp.sympify(clean_preview, locals={"t": sp.Symbol("t"), "x": sp.Symbol("x"), "y": sp.Symbol("y")})
+            st.markdown("<div class='sifi-preview-box'><strong>Live Textbook Preview:</strong></div>", unsafe_allow_html=True)
+            st.latex(f"{preview_prefix}{sp.latex(parsed)}{preview_suffix}")
+    except Exception:
+        st.warning("Formula hint: Use `*` for multiply (e.g., `2*x`), `^` for powers (`x^2`), and functions like `sin(t)` or `exp(-t)`.")
+
+    return expr_val
+
+
 # ---------------------------------------------------------------------------
 # Interactive Grid Conversion Helpers
 # ---------------------------------------------------------------------------
 def _matrix_to_df(mat: list[list[float]]) -> pd.DataFrame:
-    """Convert a 2D numeric matrix into a labeled DataFrame for st.data_editor."""
     n_rows = len(mat)
     n_cols = len(mat[0]) if n_rows else 0
     return pd.DataFrame(
@@ -244,13 +330,11 @@ def _matrix_to_df(mat: list[list[float]]) -> pd.DataFrame:
 
 
 def _df_to_matrix(df: pd.DataFrame) -> list[list[float]]:
-    """Convert an edited DataFrame grid back into a clean 2D float matrix."""
     clean = df.apply(pd.to_numeric, errors="coerce").fillna(0.0)
     return clean.to_numpy(dtype=float).tolist()
 
 
 def _vector_to_df(vec: list[float], label_prefix: str = "Row") -> pd.DataFrame:
-    """Convert a 1D vector into a single-column DataFrame for st.data_editor."""
     return pd.DataFrame(
         {"Value": [float(v) for v in vec]},
         index=[f"{label_prefix} {i + 1}" for i in range(len(vec))],
@@ -258,13 +342,11 @@ def _vector_to_df(vec: list[float], label_prefix: str = "Row") -> pd.DataFrame:
 
 
 def _df_to_vector(df: pd.DataFrame) -> list[float]:
-    """Extract a 1D float vector from a DataFrame grid."""
     clean = pd.to_numeric(df["Value"], errors="coerce").fillna(0.0)
     return clean.to_numpy(dtype=float).tolist()
 
 
 def _fmt_num_complex(z: complex | float) -> str:
-    """Format a complex scalar cleanly for plot labels."""
     c = complex(z)
     if abs(c.imag) < 1e-9:
         return f"{c.real:.3g}"
@@ -273,7 +355,6 @@ def _fmt_num_complex(z: complex | float) -> str:
 
 
 def _sample_pca_dataset(kind: str) -> pd.DataFrame:
-    """Generate deterministic multivariate engineering or finance sample DataFrames."""
     rng = np.random.default_rng(42)
     n = 75
     f1 = rng.normal(0.0, 1.0, n)
@@ -309,7 +390,6 @@ def _sample_pca_dataset(kind: str) -> pd.DataFrame:
 
 
 def _sample_spc_dataset(kind: str) -> tuple[list[float], float, float]:
-    """Return industrial sensor/production values with (lsl, usl)."""
     rng = np.random.default_rng(7)
     if kind == "CNC Tolerance Logs (mm)":
         pts = np.concatenate([rng.normal(25.00, 0.014, 28), [25.09, 24.91]])
@@ -322,74 +402,92 @@ def _sample_spc_dataset(kind: str) -> tuple[list[float], float, float]:
 # Sidebar Controls: Light/Dark Theme Toggle & Mode Switcher
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("### Appearance & Mode")
-    theme_choice = st.radio(
-        "Theme",
-        ["Light Mode", "Dark Mode"],
-        index=0,
-        horizontal=True,
-        key="ui_theme",
-        help="Switch between classic Light academic theme and high-contrast Slate Dark theme.",
-    )
-    is_dark = theme_choice == "Dark Mode"
-
+    st.markdown("## SIFI Studio")
+    st.caption("Applied Math & Engineering Workspace")
     st.divider()
+
+    theme_choice = "Classic Light"
+    is_dark = False
     mode = st.radio(
-        "Workspace Mode",
+        "Choose Workspace Mode",
         ["Academic Math Mode", "Real-World Industry Mode"],
         index=0,
         key="workspace_mode",
-        help="Academic Mode focuses on textbook equations and steps; Industry Mode focuses on engineering and finance tools.",
+        help="Academic Mode solves textbook math; Industry Mode runs real engineering & finance simulators.",
     )
     is_industry = mode == "Real-World Industry Mode"
 
     st.divider()
+    st.markdown("**Where to Find Tools:**")
     if is_industry:
-        st.caption(
-            "**Industry Mode:** PCA Telemetry, DC Microgrid Load Flow, Project IRR (₹), "
-            "Options Volatility, EV Battery Cooling, Resonance & SPC Quality."
+        st.markdown(
+            "- **Tab 1:** PCA & DC Power Grids\n"
+            "- **Tab 2:** Project IRR (₹) & Options Vol\n"
+            "- **Tab 3:** EV Battery & Resonance\n"
+            "- **Tab 4:** Sensor Quality (Cp/Cpk)"
         )
     else:
-        st.caption(
-            "**Academic Mode:** Eigenpairs, Jacobi/Gauss-Seidel, Root Finding, Inequalities, "
-            "1st/Higher-Order ODEs, Complex Numbers, Vectors & Base-N."
+        st.markdown(
+            "- **Tab 1:** Eigenvalues, Ax=b & PCA\n"
+            "- **Tab 2:** Roots, Inequalities & IRR\n"
+            "- **Tab 3:** 1st/Higher-Order ODEs\n"
+            "- **Tab 4:** Complex, Vectors, Base-N & Stats"
         )
-    st.success("Zero-typing ready: use grids, sliders, and **Load Beginner Example** in any tool.")
+    st.success("Tip: Every tool starts pre-loaded. Click **Load Beginner Example** anytime to reset!")
 
 _inject_theme_css(is_dark)
 
-# Header & Top KPI Summary Banner
-header_title_color = "#F8FAFC" if is_dark else "#111827"
-header_sub_color = "#CBD5E1" if is_dark else "#4B5563"
+# Header & Interactive "Where Is What & How to Enter Equations" Navigator
+header_title_color = "#F8FAFC" if is_dark else "#0F172A"
+header_sub_color = "#CBD5E1" if is_dark else "#475569"
 st.markdown(
     f"""
     <div class="sifi-header">
         <span class="sifi-badge">{mode} · {theme_choice}</span>
         <h1 style="margin:0; font-size:1.85rem; color:{header_title_color};">SIFI Calculator — Applied Math & Engineering Suite</h1>
         <p style="margin:0.25rem 0 0 0; color:{header_sub_color};">
-            Beginner-friendly symbolic math, numerical solvers, quantitative finance, and engineering simulators.
+            Visual, beginner-friendly workspace for linear algebra, calculus, finance, and engineering simulations.
         </p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-kpi1, kpi2, kpi3, kpi4 = st.columns(4)
-kpi1.metric("Workspace", "Industry" if is_industry else "Academic")
-kpi2.metric("Theme", "Dark Slate" if is_dark else "Light")
-kpi3.metric("Modules", "8 Applied" if is_industry else "15 Core")
-kpi4.metric("Engine", "SymPy + SciPy")
+with st.expander("Where Is What & How to Enter Equations or Numbers (Click to Expand / Collapse)", expanded=True):
+    g1, g2, g3 = st.columns(3)
+    with g1:
+        st.markdown(
+            "<div class='sifi-guide-card'>"
+            "<strong>1. Where Everything Lives</strong><br>"
+            "• <b>Left Sidebar:</b> Switch <i>Light/Dark Mode</i> or toggle between <i>Academic Math</i> and <i>Real-World Industry</i>.<br>"
+            "• <b>4 Top Tabs:</b> Organized by topic—Matrices, Equations/Finance, ODEs/Simulators, and Stats/Vectors."
+            "</div>",
+            unsafe_allow_html=True,
+        )
+    with g2:
+        st.markdown(
+            "<div class='sifi-guide-card'>"
+            "<strong>2. How to Enter Numbers & Matrices</strong><br>"
+            "• <b>No brackets or commas needed:</b> Double-click any cell inside the spreadsheet grids to type numbers.<br>"
+            "• <b>Sliders & Spinners:</b> Drag sliders or click <code>+ / -</code> on number boxes for instant updates."
+            "</div>",
+            unsafe_allow_html=True,
+        )
+    with g3:
+        st.markdown(
+            "<div class='sifi-guide-card'>"
+            "<strong>3. How to Enter Equations</strong><br>"
+            "• <b>Pick a Preset first</b> from the dropdown, or choose <i>Custom</i>.<br>"
+            "• Use <code>*</code> to multiply (<code>2*x</code>), <code>^</code> for powers (<code>x^3</code>), and tap the symbol buttons for <code>sin</code>, <code>cos</code>, <code>exp</code>."
+            "</div>",
+            unsafe_allow_html=True,
+        )
 
-st.markdown(
-    "<div class='sifi-kpi-banner'>"
-    + (
-        "<strong>Industry Focus:</strong> Edit tables or adjust sliders directly—zero formula syntax required—and read the plain-English takeaway below each chart."
-        if is_industry
-        else "<strong>Academic Focus:</strong> Use interactive matrix grids, equation presets, and sliders to solve step-by-step with downloadable CSV tables."
-    )
-    + "</div>",
-    unsafe_allow_html=True,
-)
+kpi1, kpi2, kpi3, kpi4 = st.columns(4)
+kpi1.metric("Active Mode", "Industry" if is_industry else "Academic")
+kpi2.metric("UI Style", "Classic Light")
+kpi3.metric("Tools Ready", "8 Applied" if is_industry else "15 Core")
+kpi4.metric("Input Style", "Grids + Presets")
 
 
 # ---------------------------------------------------------------------------
@@ -421,7 +519,7 @@ def _render_pca_tool(prefix: str, default_dataset: str) -> None:
     with c1:
         options = ["EV Telemetry", "Stock Factor Returns", "Academic Multivariate", "Custom CSV Upload"]
         dataset_choice = st.selectbox(
-            "Sample Dataset",
+            "Step 1: Choose a Sample Dataset",
             options,
             index=options.index(default_dataset),
             key=ds_key,
@@ -429,10 +527,10 @@ def _render_pca_tool(prefix: str, default_dataset: str) -> None:
         )
     with c2:
         uploaded_pca = st.file_uploader(
-            "Upload CSV File (numeric columns)",
+            "Step 2 (Optional): Upload Your Own CSV File",
             type=["csv"],
             key=up_key,
-            help="Optional: upload any CSV containing at least 2 rows of numeric columns.",
+            help="Upload any CSV containing at least 2 rows of numeric columns.",
         )
 
     if uploaded_pca is not None:
@@ -467,20 +565,20 @@ def _render_pca_tool(prefix: str, default_dataset: str) -> None:
         with col_scree:
             fig_scree = go.Figure()
             fig_scree.add_trace(
-                go.Bar(x=var_df["Component"], y=var_df["Explained Variance Ratio"] * 100.0, name="Individual (%)", marker_color="#2563EB")
+                go.Bar(x=var_df["Component"], y=var_df["Explained Variance Ratio"] * 100.0, name="Individual (%)", marker_color="#3B82F6")
             )
             fig_scree.add_trace(
-                go.Scatter(x=var_df["Component"], y=var_df["Cumulative Variance Ratio"] * 100.0, mode="lines+markers", name="Cumulative (%)", line=dict(color="#DC2626", width=2.5))
+                go.Scatter(x=var_df["Component"], y=var_df["Cumulative Variance Ratio"] * 100.0, mode="lines+markers", name="Cumulative (%)", line=dict(color="#EF4444", width=2.5))
             )
             _apply_plot_theme(fig_scree, "Explained Variance Scree Plot", "Principal Component", "Variance (%)", is_dark)
             st.plotly_chart(fig_scree, use_container_width=True)
 
         with col_scatter:
             if pca_res["n_features"] >= 2:
-                fig_pc = px.scatter(scores_df, x="PC1", y="PC2", color_discrete_sequence=["#2563EB"])
+                fig_pc = px.scatter(scores_df, x="PC1", y="PC2", color_discrete_sequence=["#3B82F6"])
                 _apply_plot_theme(fig_pc, "2D Principal Component Scatter", f"PC1 ({pc1_pct:.1f}%)", f"PC2 ({pc2_pct:.1f}%)", is_dark)
             else:
-                fig_pc = px.scatter(scores_df, y="PC1", color_discrete_sequence=["#2563EB"])
+                fig_pc = px.scatter(scores_df, y="PC1", color_discrete_sequence=["#3B82F6"])
                 _apply_plot_theme(fig_pc, "1D Principal Component Scatter", "Sample", "PC1", is_dark)
             st.plotly_chart(fig_pc, use_container_width=True)
 
@@ -508,8 +606,9 @@ def _render_pca_tool(prefix: str, default_dataset: str) -> None:
 def _render_industry_tab1_pca_grid() -> None:
     _how_to_use_box(
         "Data Science PCA & Power Grids",
-        "Pick a telemetry/finance dataset or upload a CSV to compress features with PCA, or edit the microgrid conductance table below.",
-        "Click Load Beginner Example to populate ready-to-run grids and Run Calculation to update charts.",
+        "Choose a built-in dataset (EV Telemetry or Stock Factors) or select a 3-Bus/4-Bus microgrid preset.",
+        "Double-click any cell in the conductance matrix G or current vector b to change values—no brackets needed.",
+        "Click Run Calculation to see voltage stability, power losses, and plain-English takeaways.",
     )
 
     st.subheader("1. CSV Feature Reduction (PCA)")
@@ -568,17 +667,11 @@ def _render_industry_tab1_pca_grid() -> None:
 
     col_ga, col_gb = st.columns([2.0, 1.0])
     with col_ga:
-        edited_G = st.data_editor(
-            st.session_state["ind_grid_G_df"],
-            use_container_width=True,
-            key="ind_grid_G_editor",
-        )
+        st.caption("**Bus Conductance Matrix G (Siemens)** — double-click any cell to edit:")
+        edited_G = st.data_editor(st.session_state["ind_grid_G_df"], use_container_width=True, key="ind_grid_G_editor")
     with col_gb:
-        edited_b = st.data_editor(
-            st.session_state["ind_grid_b_df"],
-            use_container_width=True,
-            key="ind_grid_b_editor",
-        )
+        st.caption("**Net Bus Injection Vector b (Amps)** — double-click to edit:")
+        edited_b = st.data_editor(st.session_state["ind_grid_b_df"], use_container_width=True, key="ind_grid_b_editor")
 
     if not st.session_state.get("ind_grid_run", False):
         st.info("Grid inputs reset. Edit values or click **Load Beginner Example** and **Run Calculation**.")
@@ -632,8 +725,9 @@ def _render_industry_tab1_pca_grid() -> None:
 def _render_industry_tab2_quant_finance() -> None:
     _how_to_use_box(
         "Quant Finance (IRR & Volatility)",
-        "Edit annual project cash flows (₹) in the interactive table and slide the WACC hurdle rate, or adjust option parameters below.",
-        "Click Load Beginner Example anytime to restore realistic Indian market presets.",
+        "Select a project preset (EV Charging Hub or Solar Plant) or an option contract preset (NIFTY Call/Put).",
+        "Click any cell in the Cash Flow table to edit ₹ amounts (use a negative number like -4500000 for Year 0 investment).",
+        "Drag the WACC slider or click Run Calculation to inspect IRR %, NPV (₹), and Option Greeks.",
     )
 
     st.subheader("1. Capital Budgeting & Project IRR (₹)")
@@ -670,6 +764,7 @@ def _render_industry_tab2_quant_finance() -> None:
 
     col_edit, col_chart = st.columns([1.0, 1.35])
     with col_edit:
+        st.caption("**Annual Cash Flows (₹)** — Year 0 is negative initial investment:")
         edited_cf_df = st.data_editor(
             st.session_state["ind_cf_df"],
             num_rows="dynamic",
@@ -696,11 +791,11 @@ def _render_industry_tab2_quant_finance() -> None:
             with col_chart:
                 curve_df = irr_res["npv_curve_df"]
                 fig_irr = go.Figure()
-                fig_irr.add_trace(go.Scatter(x=curve_df["Discount Rate (%)"], y=curve_df["NPV"], mode="lines", line=dict(color="#2563EB", width=2.5), name="NPV(r)"))
-                fig_irr.add_hline(y=0, line_color="#6B7280", line_dash="dash")
-                fig_irr.add_trace(go.Scatter(x=[float(wacc_pct)], y=[npv_val], mode="markers", marker=dict(size=10, color="#059669"), name=f"WACC ({wacc_pct:.1f}%)"))
+                fig_irr.add_trace(go.Scatter(x=curve_df["Discount Rate (%)"], y=curve_df["NPV"], mode="lines", line=dict(color="#3B82F6", width=2.5), name="NPV(r)"))
+                fig_irr.add_hline(y=0, line_color="#64748B", line_dash="dash")
+                fig_irr.add_trace(go.Scatter(x=[float(wacc_pct)], y=[npv_val], mode="markers", marker=dict(size=10, color="#10B981"), name=f"WACC ({wacc_pct:.1f}%)"))
                 if irr_res["irr_percent"] is not None:
-                    fig_irr.add_trace(go.Scatter(x=[irr_res["irr_percent"]], y=[0.0], mode="markers", marker=dict(size=10, color="#DC2626"), name=f"IRR ({irr_res['irr_percent']:.1f}%)"))
+                    fig_irr.add_trace(go.Scatter(x=[irr_res["irr_percent"]], y=[0.0], mode="markers", marker=dict(size=10, color="#EF4444"), name=f"IRR ({irr_res['irr_percent']:.1f}%)"))
                 _apply_plot_theme(fig_irr, "NPV vs. Discount Rate Profile (₹)", "Discount Rate (%)", "NPV (₹)", is_dark)
                 st.plotly_chart(fig_irr, use_container_width=True)
 
@@ -765,7 +860,7 @@ def _render_industry_tab2_quant_finance() -> None:
         st.session_state["ind_iv_r"] = 0.05
         st.session_state["ind_iv_run"] = False
 
-    opt_choice = st.selectbox(
+    st.selectbox(
         "Option Contract Preset",
         list(opt_presets.keys()),
         key="ind_iv_preset",
@@ -815,8 +910,9 @@ def _render_industry_tab2_quant_finance() -> None:
 def _render_industry_tab3_thermal_resonance() -> None:
     _how_to_use_box(
         "EV Thermal & Structural Dynamics",
-        "Use the sliders to adjust battery cooling parameters or suspension/bridge mass, damping, and stiffness—no equations to type.",
-        "Charts and safety warnings update automatically as you move any slider.",
+        "Pick a preset scenario (e.g., 150 kW DC Fast Charge or EV Quarter-Car Suspension).",
+        "Drag any slider left or right—no equations or formulas need to be typed.",
+        "Watch the red 45°C Thermal Runaway line and resonance frequency peak update in real time.",
     )
 
     st.subheader("1. EV Battery Pack Thermal Simulator")
@@ -885,8 +981,8 @@ def _render_industry_tab3_thermal_resonance() -> None:
             fig_bat = go.Figure()
             max_y = max(55.0, bat_res["peak_temp"] + 5.0)
             fig_bat.add_hrect(y0=45.0, y1=max_y, fillcolor="#EF4444", opacity=0.14, line_width=0)
-            fig_bat.add_hline(y=45.0, line_dash="dash", line_color="#DC2626", line_width=2.2, annotation_text="45°C Thermal Runaway Warning")
-            fig_bat.add_trace(go.Scatter(x=bat_res["time_min"], y=bat_res["temperature_c"], mode="lines", line=dict(color="#2563EB", width=2.8), name="Cell Temp (°C)"))
+            fig_bat.add_hline(y=45.0, line_dash="dash", line_color="#EF4444", line_width=2.2, annotation_text="45°C Thermal Runaway Warning")
+            fig_bat.add_trace(go.Scatter(x=bat_res["time_min"], y=bat_res["temperature_c"], mode="lines", line=dict(color="#3B82F6", width=2.8), name="Cell Temp (°C)"))
             _apply_plot_theme(fig_bat, "EV Battery Cell Temperature vs. Time", "Time (min)", "Temperature (°C)", is_dark)
             st.plotly_chart(fig_bat, use_container_width=True)
             _download_csv(bat_res["df"], "ev_battery_thermal_profile.csv", key="dl_ind_bat_csv")
@@ -973,13 +1069,13 @@ def _render_industry_tab3_thermal_resonance() -> None:
         col_fr, col_tm = st.columns(2)
         with col_fr:
             fig_fr = go.Figure()
-            fig_fr.add_trace(go.Scatter(x=fr_df["Frequency (Hz)"], y=fr_df["Amplitude"] * 1000.0, mode="lines", line=dict(color="#2563EB", width=2.5), name="Amplitude (mm)"))
-            fig_fr.add_vline(x=res_sim["natural_freq_hz"], line_dash="dash", line_color="#DC2626", annotation_text=f"fₙ={res_sim['natural_freq_hz']:.2f} Hz")
+            fig_fr.add_trace(go.Scatter(x=fr_df["Frequency (Hz)"], y=fr_df["Amplitude"] * 1000.0, mode="lines", line=dict(color="#3B82F6", width=2.5), name="Amplitude (mm)"))
+            fig_fr.add_vline(x=res_sim["natural_freq_hz"], line_dash="dash", line_color="#EF4444", annotation_text=f"fₙ={res_sim['natural_freq_hz']:.2f} Hz")
             _apply_plot_theme(fig_fr, "Amplitude Response vs. Frequency (Hz)", "Frequency (Hz)", "Amplitude (mm)", is_dark)
             st.plotly_chart(fig_fr, use_container_width=True)
         with col_tm:
             fig_tm = go.Figure()
-            fig_tm.add_trace(go.Scatter(x=tm_df["Time (s)"], y=tm_df["Displacement (m)"] * 1000.0, mode="lines", line=dict(color="#059669", width=2.2), name="x(t) (mm)"))
+            fig_tm.add_trace(go.Scatter(x=tm_df["Time (s)"], y=tm_df["Displacement (m)"] * 1000.0, mode="lines", line=dict(color="#10B981", width=2.2), name="x(t) (mm)"))
             _apply_plot_theme(fig_tm, "Time-Domain Displacement", "Time (s)", "Displacement (mm)", is_dark)
             st.plotly_chart(fig_tm, use_container_width=True)
 
@@ -998,8 +1094,9 @@ def _render_industry_tab3_thermal_resonance() -> None:
 def _render_industry_tab4_quality_profiler() -> None:
     _how_to_use_box(
         "Sensor Signal & Quality Profiler",
-        "Pick an industrial preset, upload a CSV, or edit readings directly in the data table along with Lower/Upper Spec Limits (LSL/USL).",
-        "Click Run Calculation to compute Cp/Cpk capability and highlight out-of-control IQR anomalies.",
+        "Pick an industrial preset (CNC Tolerance Logs or IoT Air Quality) or upload your own CSV file.",
+        "Edit individual sensor readings in the left table and set your Lower/Upper Spec Limits (LSL & USL).",
+        "Click Run Calculation to see Cp/Cpk capability and red diamond markers for IQR anomalies.",
     )
 
     st.subheader("Sensor Signal & Quality Capability Profiler (SPC & IQR)")
@@ -1030,7 +1127,7 @@ def _render_industry_tab4_quality_profiler() -> None:
         st.session_state["ind_spc_run"] = False
 
     qc1, qc2, qc3, qc4 = st.columns([1.4, 1.4, 0.9, 0.9])
-    spc_choice = qc1.selectbox(
+    qc1.selectbox(
         "Industrial Preset",
         ["CNC Tolerance Logs (mm)", "IoT Air Quality (PPM)", "Custom CSV Upload"],
         key="ind_spc_preset",
@@ -1043,6 +1140,7 @@ def _render_industry_tab4_quality_profiler() -> None:
 
     col_tbl_in, col_charts = st.columns([0.9, 2.1])
     with col_tbl_in:
+        st.caption("**Sensor Readings** — click `+` at bottom to add rows:")
         edited_spc_df = st.data_editor(
             st.session_state["ind_spc_df"],
             num_rows="dynamic",
@@ -1090,19 +1188,19 @@ def _render_industry_tab4_quality_profiler() -> None:
             with c_left:
                 fig_ctrl = go.Figure()
                 fig_ctrl.add_trace(go.Scatter(x=idx_arr, y=data_vals, mode="lines", line=dict(color="#60A5FA", width=1.5), name="Signal"))
-                fig_ctrl.add_trace(go.Scatter(x=idx_arr[inlier_mask], y=data_vals[inlier_mask], mode="markers", marker=dict(color="#2563EB", size=6), name="In-Control"))
+                fig_ctrl.add_trace(go.Scatter(x=idx_arr[inlier_mask], y=data_vals[inlier_mask], mode="markers", marker=dict(color="#3B82F6", size=6), name="In-Control"))
                 if np.any(out_mask):
-                    fig_ctrl.add_trace(go.Scatter(x=idx_arr[out_mask], y=data_vals[out_mask], mode="markers", marker=dict(color="#DC2626", size=10, symbol="diamond"), name="IQR Anomaly"))
-                fig_ctrl.add_hline(y=st_res["mean"], line_color="#059669", annotation_text="Mean")
-                fig_ctrl.add_hline(y=st_res["usl"], line_dash="dash", line_color="#DC2626", annotation_text="USL")
-                fig_ctrl.add_hline(y=st_res["lsl"], line_dash="dash", line_color="#DC2626", annotation_text="LSL")
+                    fig_ctrl.add_trace(go.Scatter(x=idx_arr[out_mask], y=data_vals[out_mask], mode="markers", marker=dict(color="#EF4444", size=10, symbol="diamond"), name="IQR Anomaly"))
+                fig_ctrl.add_hline(y=st_res["mean"], line_color="#10B981", annotation_text="Mean")
+                fig_ctrl.add_hline(y=st_res["usl"], line_dash="dash", line_color="#EF4444", annotation_text="USL")
+                fig_ctrl.add_hline(y=st_res["lsl"], line_dash="dash", line_color="#EF4444", annotation_text="LSL")
                 _apply_plot_theme(fig_ctrl, "Outlier Control Chart", "Sample Index", "Measurement", is_dark)
                 st.plotly_chart(fig_ctrl, use_container_width=True)
 
             with c_right:
                 fig_st = make_subplots(rows=2, cols=1, row_heights=[0.32, 0.68], shared_xaxes=True, vertical_spacing=0.08)
-                fig_st.add_trace(go.Box(x=data_vals, name="IQR Box", marker_color="#DC2626", line_color="#2563EB", boxpoints="outliers"), row=1, col=1)
-                fig_st.add_trace(go.Histogram(x=data_vals, name="Histogram", marker_color="#2563EB", opacity=0.82), row=2, col=1)
+                fig_st.add_trace(go.Box(x=data_vals, name="IQR Box", marker_color="#EF4444", line_color="#3B82F6", boxpoints="outliers"), row=1, col=1)
+                fig_st.add_trace(go.Histogram(x=data_vals, name="Histogram", marker_color="#3B82F6", opacity=0.82), row=2, col=1)
                 _apply_plot_theme(fig_st, "Distribution & IQR Box Plot", "Measurement", "Count", is_dark)
                 fig_st.update_layout(showlegend=False)
                 st.plotly_chart(fig_st, use_container_width=True)
@@ -1131,11 +1229,11 @@ def _render_industry_tab4_quality_profiler() -> None:
 def _render_academic_tab1_linear_algebra() -> None:
     _how_to_use_box(
         "Linear Systems & Eigen",
-        "Pick a matrix size or preset and edit cell values directly inside the spreadsheet-style grids—no commas or brackets needed.",
-        "Use Load Beginner Example to test an instant textbook problem or Run Calculation after editing.",
+        "Choose a 2x2, 3x3, or 4x4 matrix preset from the dropdown menu.",
+        "Double-click any cell in the spreadsheet grid to edit numbers directly—no brackets or commas needed.",
+        "Click Run Calculation to see eigenvalues, eigenvectors, 2D/3D plots, and step-by-step derivations.",
     )
 
-    # 1. Eigenvalues & Eigenvectors
     st.subheader("1. Eigenvalues & Eigenvectors")
     eig_presets = {
         "2x2 Diagonalizable": [[4.0, 1.0], [2.0, 3.0]],
@@ -1171,11 +1269,11 @@ def _render_academic_tab1_linear_algebra() -> None:
         st.session_state.pop("acad_eig_editor", None)
         st.session_state["acad_eig_run"] = True
 
+    st.caption("**Matrix A** — double-click any cell to edit entries:")
     edited_eig = st.data_editor(
         st.session_state["acad_eig_df"],
         use_container_width=True,
         key="acad_eig_editor",
-        
     )
 
     if st.session_state.get("acad_eig_run", False):
@@ -1207,7 +1305,7 @@ def _render_academic_tab1_linear_algebra() -> None:
             with col_plt:
                 dim = res["shape"][0]
                 fig_eig = go.Figure()
-                palette = ["#2563EB", "#059669", "#D97706", "#DC2626"]
+                palette = ["#3B82F6", "#10B981", "#F59E0B", "#EF4444"]
                 if dim == 2:
                     theta = np.linspace(0, 2 * np.pi, 100)
                     fig_eig.add_trace(go.Scatter(x=np.cos(theta), y=np.sin(theta), mode="lines", line=dict(color="#94A3B8", dash="dot"), name="Unit Circle"))
@@ -1239,7 +1337,6 @@ def _render_academic_tab1_linear_algebra() -> None:
 
     st.divider()
 
-    # 2. Jacobi & Gauss-Seidel Iterative Solver
     st.subheader("2. Jacobi & Gauss-Seidel Iterative Linear Solver (Ax = b)")
     iter_presets = {
         "3x3 Diagonally Dominant": ([[10.0, -1.0, 2.0], [-1.0, 11.0, -1.0], [2.0, -1.0, 10.0]], [6.0, 25.0, -11.0]),
@@ -1283,8 +1380,10 @@ def _render_academic_tab1_linear_algebra() -> None:
 
     col_a, col_b = st.columns([2.0, 1.0])
     with col_a:
+        st.caption("**Coefficient Matrix A** — double-click cells to edit:")
         edited_A = st.data_editor(st.session_state["acad_iter_A_df"], use_container_width=True, key="acad_iter_A_ed")
     with col_b:
+        st.caption("**Right-Hand Vector b** — double-click cells to edit:")
         edited_b = st.data_editor(st.session_state["acad_iter_b_df"], use_container_width=True, key="acad_iter_b_ed")
 
     if st.session_state.get("acad_iter_run", False):
@@ -1329,11 +1428,11 @@ def _render_academic_tab1_linear_algebra() -> None:
 def _render_academic_tab2_root_finance() -> None:
     _how_to_use_box(
         "Root Finding & Finance",
-        "Choose a ready-made equation or inequality from the dropdowns (or switch to Custom) and edit financial cash flows directly in the table.",
-        "Use Load Beginner Example to populate classic problems and view interactive curves.",
+        "Pick an Equation or Inequality preset from the dropdown, or select 'Custom' to tap symbol buttons and see a live textbook preview.",
+        "Adjust initial guess x₀ / bracket [a, b] or edit cash flows in the financial table below.",
+        "Click Run Calculation to see where f(x) crosses zero, solution intervals, and IRR %.",
     )
 
-    # 1. Bisection & Newton-Raphson
     st.subheader("1. Numerical Root Finding (Bisection & Newton-Raphson)")
     root_presets = {
         "Cubic Polynomial: x^3 - 2*x - 5": ("x^3 - 2*x - 5", 2.0, 2.0, 3.0),
@@ -1364,7 +1463,7 @@ def _render_academic_tab2_root_finance() -> None:
         st.session_state["root_run"] = False
 
     rc1, rc2 = st.columns([2.2, 1.0])
-    r_preset = rc1.selectbox("Equation Preset", list(root_presets.keys()), key="root_preset", help="Pick a benchmark equation or select Custom Equation to type your own.")
+    r_preset = rc1.selectbox("Equation Preset", list(root_presets.keys()), key="root_preset", help="Pick a benchmark equation or select Custom Equation to build your own.")
     root_method = rc2.selectbox("Method", ["newton", "bisection"], key="root_method", help="Newton uses tangent slopes (faster); Bisection halves an interval (guaranteed).")
 
     if st.session_state.get("root_last_preset") != r_preset:
@@ -1377,9 +1476,17 @@ def _render_academic_tab2_root_finance() -> None:
         st.session_state["root_run"] = True
 
     if r_preset == "Custom Equation":
-        expr_str = st.text_input("Custom f(x) = 0", key="root_expr", help="Enter an expression in x (e.g., x^3 - 2*x - 5).")
+        expr_str = _equation_builder_and_preview(
+            "root_expr",
+            "Type f(x) = 0",
+            [("+ x^2", "x^2"), ("+ x^3", "x^3"), ("+ sin(x)", "sin(x)"), ("+ cos(x)", "cos(x)"), ("+ exp(-x)", "exp(-x)"), ("Clear", "")],
+            "Enter any function of x (e.g., x^3 - 2*x - 5).",
+            preview_prefix="f(x) = ",
+            preview_suffix=" = 0",
+        )
     else:
         expr_str = st.session_state["root_expr"]
+        st.latex(rf"f(x) = {sp.latex(sp.sympify(expr_str.replace('^', '**')))} = 0")
 
     p1, p2, p3, p4, p5 = st.columns(5)
     x0 = p1.number_input("Initial x₀", key="root_x0", format="%.4f", help="Starting guess for Newton-Raphson.")
@@ -1408,19 +1515,19 @@ def _render_academic_tab2_root_finance() -> None:
                 xs = np.linspace(min(float(a_val), center - 2.0), max(float(b_val), center + 2.0), 300)
                 ys = np.broadcast_to(np.asarray(np.real(f_plot(xs)), dtype=float), xs.shape)
                 fig_root = go.Figure()
-                fig_root.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color="#2563EB", width=2.5), name="f(x)"))
-                fig_root.add_hline(y=0, line_color="#6B7280", line_width=1)
+                fig_root.add_trace(go.Scatter(x=xs, y=ys, mode="lines", line=dict(color="#3B82F6", width=2.5), name="f(x)"))
+                fig_root.add_hline(y=0, line_color="#64748B", line_width=1)
                 if root_method == "bisection":
-                    fig_root.add_vline(x=float(a_val), line_dash="dash", line_color="#059669", annotation_text="a")
-                    fig_root.add_vline(x=float(b_val), line_dash="dash", line_color="#059669", annotation_text="b")
+                    fig_root.add_vline(x=float(a_val), line_dash="dash", line_color="#10B981", annotation_text="a")
+                    fig_root.add_vline(x=float(b_val), line_dash="dash", line_color="#10B981", annotation_text="b")
                 elif not iter_df.empty:
                     df_plot = sp.lambdify(x_sym, sp.diff(parsed_expr, x_sym), modules=["numpy"])
                     fx0 = float(np.real(f_plot(float(x0))))
                     dfx0 = float(np.real(df_plot(float(x0))))
                     tx = np.linspace(float(x0) - 1.5, float(x0) + 1.5, 50)
-                    fig_root.add_trace(go.Scatter(x=tx, y=fx0 + dfx0 * (tx - float(x0)), mode="lines", line=dict(color="#D97706", dash="dash"), name="Tangent x₀"))
+                    fig_root.add_trace(go.Scatter(x=tx, y=fx0 + dfx0 * (tx - float(x0)), mode="lines", line=dict(color="#F59E0B", dash="dash"), name="Tangent x₀"))
                 if root_res["root"] is not None:
-                    fig_root.add_trace(go.Scatter(x=[root_res["root"]], y=[root_res["f_at_root"]], mode="markers", marker=dict(size=10, color="#DC2626"), name="Root x*"))
+                    fig_root.add_trace(go.Scatter(x=[root_res["root"]], y=[root_res["f_at_root"]], mode="markers", marker=dict(size=10, color="#EF4444"), name="Root x*"))
                 _apply_plot_theme(fig_root, "Function Curve & Root Localization", "x", "f(x)", is_dark)
                 st.plotly_chart(fig_root, use_container_width=True)
 
@@ -1437,7 +1544,6 @@ def _render_academic_tab2_root_finance() -> None:
 
     st.divider()
 
-    # 2. Symbolic Inequality Solver
     st.subheader("2. Symbolic Inequality Solver")
     ineq_presets = {
         "Quadratic Outside Interval: x^2 - 4 >= 0": "x^2 - 4 >= 0",
@@ -1465,7 +1571,15 @@ def _render_academic_tab2_root_finance() -> None:
         st.session_state["ineq_last"] = iq_preset
         st.session_state["ineq_run"] = True
 
-    ineq_str = st.text_input("Custom Inequality", key="ineq_input", help="Supports <, <=, >, >= and double-bounded forms.") if iq_preset == "Custom Inequality" else st.session_state["ineq_input"]
+    if iq_preset == "Custom Inequality":
+        ineq_str = _equation_builder_and_preview(
+            "ineq_input",
+            "Type Custom Inequality",
+            [("x^2", "x^2"), (" >= 0", " >= 0"), (" <= 0", " <= 0"), (" > 0", " > 0"), (" < 0", " < 0")],
+            "Supports <, <=, >, >= and double-bounded inequalities like 1 < 2*x + 3 <= 7.",
+        )
+    else:
+        ineq_str = st.session_state["ineq_input"]
 
     if st.session_state.get("ineq_run", False):
         try:
@@ -1482,10 +1596,10 @@ def _render_academic_tab2_root_finance() -> None:
             for idx, iv in enumerate(intervals):
                 x_s = lo if not math.isfinite(iv["start"]) else iv["start"]
                 x_e = hi if not math.isfinite(iv["end"]) else iv["end"]
-                fig_nl.add_trace(go.Scatter(x=[x_s, x_e], y=[0, 0], mode="lines", line=dict(color="#2563EB", width=7), name=f"Interval {idx + 1}"))
+                fig_nl.add_trace(go.Scatter(x=[x_s, x_e], y=[0, 0], mode="lines", line=dict(color="#3B82F6", width=7), name=f"Interval {idx + 1}"))
                 for bound_val, is_open in ((iv["start"], iv["left_open"]), (iv["end"], iv["right_open"])):
                     if math.isfinite(bound_val):
-                        fig_nl.add_trace(go.Scatter(x=[bound_val], y=[0], mode="markers", marker=dict(size=11, color="#0F172A" if (is_open and is_dark) else ("#FFFFFF" if is_open else "#2563EB"), line=dict(color="#2563EB", width=2.5)), showlegend=False))
+                        fig_nl.add_trace(go.Scatter(x=[bound_val], y=[0], mode="markers", marker=dict(size=11, color="#1E293B" if (is_open and is_dark) else ("#FFFFFF" if is_open else "#3B82F6"), line=dict(color="#3B82F6", width=2.5)), showlegend=False))
             _apply_plot_theme(fig_nl, "Solution Interval Number Line", "x", "", is_dark)
             fig_nl.update_yaxes(visible=False, range=[-0.6, 0.6])
             fig_nl.update_layout(height=230)
@@ -1503,7 +1617,6 @@ def _render_academic_tab2_root_finance() -> None:
 
     st.divider()
 
-    # 3 & 4. Financial Grids
     col_irr, col_iv = st.columns(2)
     with col_irr:
         st.subheader("3. Project IRR (₹)")
@@ -1531,10 +1644,10 @@ def _render_academic_tab2_root_finance() -> None:
                 im2.metric("NPV (₹)", f"₹{irr_res['npv_at_irr']:,.2f}" if irr_res["npv_at_irr"] is not None else "N/A")
                 curve_df = irr_res["npv_curve_df"]
                 fig_irr = go.Figure()
-                fig_irr.add_trace(go.Scatter(x=curve_df["Discount Rate (%)"], y=curve_df["NPV"], mode="lines", line=dict(color="#2563EB", width=2.5), name="NPV(r)"))
-                fig_irr.add_hline(y=0, line_color="#6B7280", line_dash="dash")
+                fig_irr.add_trace(go.Scatter(x=curve_df["Discount Rate (%)"], y=curve_df["NPV"], mode="lines", line=dict(color="#3B82F6", width=2.5), name="NPV(r)"))
+                fig_irr.add_hline(y=0, line_color="#64748B", line_dash="dash")
                 if irr_res["irr_percent"] is not None:
-                    fig_irr.add_trace(go.Scatter(x=[irr_res["irr_percent"]], y=[0.0], mode="markers", marker=dict(size=10, color="#DC2626"), name="IRR"))
+                    fig_irr.add_trace(go.Scatter(x=[irr_res["irr_percent"]], y=[0.0], mode="markers", marker=dict(size=10, color="#EF4444"), name="IRR"))
                 _apply_plot_theme(fig_irr, "NPV Profile Curve (₹)", "Discount Rate (%)", "NPV (₹)", is_dark)
                 st.plotly_chart(fig_irr, use_container_width=True)
                 _download_csv(curve_df, "irr_npv_curve.csv", key="dl_irr_csv")
@@ -1598,11 +1711,11 @@ def _render_academic_tab2_root_finance() -> None:
 def _render_academic_tab3_odes() -> None:
     _how_to_use_box(
         "Differential Equations",
-        "Pick an ODE preset or adjust coefficients and sliders directly—no manual formatting required.",
-        "Explore exact symbolic formulas, phase portraits, and live thermal/resonance dynamics.",
+        "Pick an ODE preset from the dropdown (or select Custom to use the one-tap math symbol bar).",
+        "Enter initial conditions y(0), y'(0) and coefficients a, b, c in the number boxes.",
+        "View exact symbolic formulas, time response y(t), phase portraits, and sliders at the bottom.",
     )
 
-    # 1. 1st-Order ODEs
     st.subheader("1. First-Order Ordinary Differential Equations (SymPy + RK4)")
     ode1_presets = {
         "Linear Decay + Forcing: dy/dt + 2*y = exp(-t)": ("dy/dt + 2*y = exp(-t)", 1.0, 5.0),
@@ -1637,7 +1750,15 @@ def _render_academic_tab3_odes() -> None:
         st.session_state["ode1_last"] = o1_preset
         st.session_state["ode1_run"] = True
 
-    ode1_str = st.text_input("Custom 1st-Order ODE", key="ode1_expr", help="Use dy/dt, y', or M*dt + N*dy = 0.") if o1_preset == "Custom 1st-Order ODE" else st.session_state["ode1_expr"]
+    if o1_preset == "Custom 1st-Order ODE":
+        ode1_str = _equation_builder_and_preview(
+            "ode1_expr",
+            "Type Custom 1st-Order ODE",
+            [("dy/dt = ", "dy/dt = "), ("-y", "-y"), ("+ exp(-t)", "+ exp(-t)"), ("+ cos(t)", "+ cos(t)"), ("+ sin(t)", "+ sin(t)")],
+            "Use dy/dt, y', or M*dt + N*dy = 0.",
+        )
+    else:
+        ode1_str = st.session_state["ode1_expr"]
 
     op1, op2, op3, op4 = st.columns(4)
     y0_1 = op1.number_input("y(t₀)", key="ode1_y0", format="%.3f", help="Initial value at t₀.")
@@ -1656,7 +1777,7 @@ def _render_academic_tab3_odes() -> None:
                 _download_csv(res_ode1["df"], "first_order_ode_rk4.csv", key="dl_ode1_csv")
             with c_p:
                 fig_ode1 = go.Figure()
-                fig_ode1.add_trace(go.Scatter(x=res_ode1["t"], y=res_ode1["y"], mode="lines", line=dict(color="#2563EB", width=2.5), name="RK4 y(t)"))
+                fig_ode1.add_trace(go.Scatter(x=res_ode1["t"], y=res_ode1["y"], mode="lines", line=dict(color="#3B82F6", width=2.5), name="RK4 y(t)"))
                 _apply_plot_theme(fig_ode1, "RK4 Numerical Trajectory", "t", "y(t)", is_dark)
                 st.plotly_chart(fig_ode1, use_container_width=True)
             st.success(f"**Plain-English Summary:** Starting at y({t0_1}) = {y0_1}, the solution evolves to y({t1_1}) = {res_ode1['y'][-1]:.4f}.")
@@ -1669,7 +1790,6 @@ def _render_academic_tab3_odes() -> None:
 
     st.divider()
 
-    # 2. 2nd/3rd-Order Linear ODEs & Phase Portraits (Zero-Typing Number Inputs)
     st.subheader("2. 2nd & 3rd-Order Linear ODEs & Phase Portraits")
     st.session_state.setdefault("ho_a", 1.0)
     st.session_state.setdefault("ho_b", 0.4)
@@ -1709,9 +1829,9 @@ def _render_academic_tab3_odes() -> None:
     forcing_str = st.text_input("Custom Forcing f(t)", value="2*cos(1.8*t)", key="ho_force_custom") if forcing_choice == "Custom Formula" else forcing_choice
 
     cc_cols = st.columns(4 if ode_order == 3 else 3)
-    coeff_a = cc_cols[0].number_input("Coeff a", key="ho_a", format="%.2f", help="Leading coefficient (must be non-zero).")
-    coeff_b = cc_cols[1].number_input("Coeff b", key="ho_b", format="%.2f", help="Damping / second coefficient.")
-    coeff_c = cc_cols[2].number_input("Coeff c", key="ho_c", format="%.2f", help="Stiffness / third coefficient.")
+    coeff_a = cc_cols[0].number_input("Coeff a (y'')", key="ho_a", format="%.2f", help="Leading coefficient (must be non-zero).")
+    coeff_b = cc_cols[1].number_input("Coeff b (y')", key="ho_b", format="%.2f", help="Damping / second coefficient.")
+    coeff_c = cc_cols[2].number_input("Coeff c (y)", key="ho_c", format="%.2f", help="Stiffness / third coefficient.")
     coeffs = [coeff_a, coeff_b, coeff_c]
     if ode_order == 3:
         coeff_d = cc_cols[3].number_input("Coeff d", key="ho_d", format="%.2f", help="Constant term coefficient for 3rd order.")
@@ -1734,13 +1854,13 @@ def _render_academic_tab3_odes() -> None:
             col_time, col_phase = st.columns(2)
             with col_time:
                 fig_ht = go.Figure()
-                fig_ht.add_trace(go.Scatter(x=ho_res["t"], y=ho_res["y"], mode="lines", line=dict(color="#2563EB", width=2.5), name="y(t)"))
+                fig_ht.add_trace(go.Scatter(x=ho_res["t"], y=ho_res["y"], mode="lines", line=dict(color="#3B82F6", width=2.5), name="y(t)"))
                 _apply_plot_theme(fig_ht, "Time-Domain Response y(t)", "t", "y(t)", is_dark)
                 st.plotly_chart(fig_ht, use_container_width=True)
             with col_phase:
                 fig_ph = go.Figure()
-                fig_ph.add_trace(go.Scatter(x=ho_res["y"], y=ho_res["dy"], mode="lines", line=dict(color="#059669", width=2.2), name="Phase Path"))
-                fig_ph.add_trace(go.Scatter(x=[ho_res["y"][0]], y=[ho_res["dy"][0]], mode="markers", marker=dict(size=9, color="#DC2626"), name="Start"))
+                fig_ph.add_trace(go.Scatter(x=ho_res["y"], y=ho_res["dy"], mode="lines", line=dict(color="#10B981", width=2.2), name="Phase Path"))
+                fig_ph.add_trace(go.Scatter(x=[ho_res["y"][0]], y=[ho_res["dy"][0]], mode="markers", marker=dict(size=9, color="#EF4444"), name="Start"))
                 _apply_plot_theme(fig_ph, "Phase Portrait (y vs y')", "y(t)", "y'(t)", is_dark)
                 st.plotly_chart(fig_ph, use_container_width=True)
 
@@ -1754,7 +1874,6 @@ def _render_academic_tab3_odes() -> None:
 
     st.divider()
 
-    # 3 & 4. Shared Sliders for Battery & Resonance
     st.subheader("3. EV Battery Cooling & Structural Resonance")
     st.session_state.setdefault("acad_bat_Tinit", 58.0)
     st.session_state.setdefault("acad_bat_Tamb", 25.0)
@@ -1773,8 +1892,8 @@ def _render_academic_tab3_odes() -> None:
         p_w = st.slider("Heat Load (W)", 0.0, 2000.0, key="acad_bat_P", help="Internal heat generation.")
         bat_r = simulate_battery_cooling(t_in, t_am, k_c, p_w, 45000.0, 45.0)
         fig_b = go.Figure()
-        fig_b.add_hline(y=45.0, line_dash="dash", line_color="#DC2626", annotation_text="45°C Safe Limit")
-        fig_b.add_trace(go.Scatter(x=bat_r["time_min"], y=bat_r["temperature_c"], mode="lines", line=dict(color="#2563EB", width=2.5), name="Temp (°C)"))
+        fig_b.add_hline(y=45.0, line_dash="dash", line_color="#EF4444", annotation_text="45°C Safe Limit")
+        fig_b.add_trace(go.Scatter(x=bat_r["time_min"], y=bat_r["temperature_c"], mode="lines", line=dict(color="#3B82F6", width=2.5), name="Temp (°C)"))
         _apply_plot_theme(fig_b, "Battery Thermal Curve", "Time (min)", "Temp (°C)", is_dark)
         st.plotly_chart(fig_b, use_container_width=True)
         _download_csv(bat_r["df"], "acad_battery_cooling.csv", key="dl_acad_bat_csv")
@@ -1788,8 +1907,8 @@ def _render_academic_tab3_odes() -> None:
         wn = math.sqrt(k_a / m_a)
         res_r = simulate_resonance(m_a, c_a, k_a, 1000.0, (0.1, max(30.0, 2.5 * wn)))
         fig_r = go.Figure()
-        fig_r.add_trace(go.Scatter(x=res_r["freq_response_df"]["Frequency (rad/s)"], y=res_r["freq_response_df"]["Amplitude"], mode="lines", line=dict(color="#059669", width=2.5), name="X(ω)"))
-        fig_r.add_vline(x=res_r["natural_freq_rad"], line_dash="dash", line_color="#DC2626", annotation_text="ωₙ")
+        fig_r.add_trace(go.Scatter(x=res_r["freq_response_df"]["Frequency (rad/s)"], y=res_r["freq_response_df"]["Amplitude"], mode="lines", line=dict(color="#10B981", width=2.5), name="X(ω)"))
+        fig_r.add_vline(x=res_r["natural_freq_rad"], line_dash="dash", line_color="#EF4444", annotation_text="ωₙ")
         _apply_plot_theme(fig_r, "Resonance Amplitude Curve", "ω (rad/s)", "Amplitude (m)", is_dark)
         st.plotly_chart(fig_r, use_container_width=True)
         _download_csv(res_r["freq_response_df"], "acad_resonance.csv", key="dl_acad_res_csv")
@@ -1799,13 +1918,13 @@ def _render_academic_tab3_odes() -> None:
 def _render_academic_tab4_scientific() -> None:
     _how_to_use_box(
         "Scientific & Stats Suite",
-        "Use numeric spinners for Complex numbers and 2D/3D Vectors, or edit measurements directly in the Statistics grid.",
-        "Every tool updates interactive Argand/3D plots and gives a plain-English explanation below.",
+        "Enter Real & Imaginary parts for Complex numbers, X/Y/Z components for Vectors, or pick a Base-N example.",
+        "In the Statistics table at the bottom, double-click any cell or click '+' to add new data points.",
+        "View interactive Argand plane vectors, 3D cross products, and outlier box plots.",
     )
 
     col_cpx, col_vec = st.columns(2)
 
-    # 1. Complex Numbers (Zero-typing numeric spinners)
     with col_cpx:
         st.subheader("1. Complex Numbers (Argand Plane)")
         st.session_state.setdefault("cpx_re1", 3.0)
@@ -1849,14 +1968,14 @@ def _render_academic_tab4_scientific() -> None:
                 cm2.metric("Polar (r, θ°)", f"{r_obj['modulus']:.4g} ∠ {r_obj['argument_deg']:.2f}°")
 
                 fig_arg = go.Figure()
-                pts = [("z₁", cpx_res["z1"], "#2563EB")]
+                pts = [("z₁", cpx_res["z1"], "#3B82F6")]
                 if cpx_res["z2"] and c_op in {"add", "subtract", "multiply", "divide"}:
-                    pts.append(("z₂", cpx_res["z2"], "#059669"))
-                pts.append(("Result", r_obj, "#DC2626"))
+                    pts.append(("z₂", cpx_res["z2"], "#10B981"))
+                pts.append(("Result", r_obj, "#EF4444"))
                 for label, pt, color in pts:
                     fig_arg.add_trace(go.Scatter(x=[0, pt["real"]], y=[0, pt["imag"]], mode="lines+markers", line=dict(color=color, width=2.5), marker=dict(size=8), name=label))
                 if cpx_res["roots"]:
-                    fig_arg.add_trace(go.Scatter(x=[rt["real"] for rt in cpx_res["roots"]], y=[rt["imag"] for rt in cpx_res["roots"]], mode="markers", marker=dict(size=10, color="#D97706", symbol="diamond"), name="Roots"))
+                    fig_arg.add_trace(go.Scatter(x=[rt["real"] for rt in cpx_res["roots"]], y=[rt["imag"] for rt in cpx_res["roots"]], mode="markers", marker=dict(size=10, color="#F59E0B", symbol="diamond"), name="Roots"))
                 _apply_plot_theme(fig_arg, "Argand Complex Plane", "Re(z)", "Im(z)", is_dark)
                 fig_arg.update_yaxes(scaleanchor="x", scaleratio=1)
                 st.plotly_chart(fig_arg, use_container_width=True)
@@ -1870,7 +1989,6 @@ def _render_academic_tab4_scientific() -> None:
             except Exception as exc:
                 st.error(f"Complex Error: {exc}")
 
-    # 2. 2D/3D Vector Operations (Zero-typing numeric spinners)
     with col_vec:
         st.subheader("2. 2D / 3D Vector Operations")
         st.session_state.setdefault("v1x", 2.0)
@@ -1915,7 +2033,7 @@ def _render_academic_tab4_scientific() -> None:
                 v1_3 = vec_res["v1"] if vec_res["dimension"] == 3 else vec_res["v1"] + [0.0]
                 v2_3 = vec_res["v2"] if vec_res["dimension"] == 3 else vec_res["v2"] + [0.0]
                 fig_vec = go.Figure()
-                for label, coords, color in [("v₁", v1_3, "#2563EB"), ("v₂", v2_3, "#059669"), ("v₁ × v₂", vec_res["cross_product"] or [0, 0, 0], "#DC2626")]:
+                for label, coords, color in [("v₁", v1_3, "#3B82F6"), ("v₂", v2_3, "#10B981"), ("v₁ × v₂", vec_res["cross_product"] or [0, 0, 0], "#EF4444")]:
                     fig_vec.add_trace(go.Scatter3d(x=[0, coords[0]], y=[0, coords[1]], z=[0, coords[2]], mode="lines+markers", line=dict(color=color, width=5), marker=dict(size=4), name=label))
                 _apply_plot_theme(fig_vec, "3D Vector & Cross-Product Space", "X", "Y", is_dark, is_3d=True)
                 fig_vec.update_layout(scene=dict(xaxis_title="X", yaxis_title="Y", zaxis_title="Z"))
@@ -1939,7 +2057,6 @@ def _render_academic_tab4_scientific() -> None:
 
     st.divider()
 
-    # 3. Base-N Converter
     st.subheader("3. Base-N Number System Converter")
     base_presets = {"Binary: 101101": ("101101", 2), "Octal: 755": ("755", 8), "Decimal: 255": ("255", 10), "Hex: 2F": ("2F", 16), "Custom": ("42", 10)}
     st.session_state.setdefault("base_val", "101101")
@@ -1989,7 +2106,6 @@ def _render_academic_tab4_scientific() -> None:
 
     st.divider()
 
-    # 4. Statistical & Outlier Profiler (Data Editor Grid)
     st.subheader("4. Statistical & Outlier Profiler")
     sample_stats = [12.1, 12.4, 11.9, 12.2, 12.5, 12.0, 12.3, 11.8, 12.6, 12.2, 18.9, 6.4]
     st.session_state.setdefault("acad_stats_df", pd.DataFrame({"Value": sample_stats}))
@@ -2010,6 +2126,7 @@ def _render_academic_tab4_scientific() -> None:
     col_st_in, col_st_out = st.columns([0.9, 2.1])
     with col_st_in:
         stats_csv = st.file_uploader("Upload CSV (optional)", type=["csv"], key="stats_upload", help="Upload any numeric CSV column.")
+        st.caption("**Data Values** — double-click cells or click `+` to add rows:")
         edited_stats = st.data_editor(st.session_state["acad_stats_df"], num_rows="dynamic", use_container_width=True, hide_index=True, key="acad_stats_ed")
 
     if stats_csv is not None:
@@ -2036,8 +2153,8 @@ def _render_academic_tab4_scientific() -> None:
                 sm5.metric("Outliers", str(len(st_res["outliers"])))
 
                 fig_st = make_subplots(rows=2, cols=1, row_heights=[0.35, 0.65], shared_xaxes=True, vertical_spacing=0.08)
-                fig_st.add_trace(go.Box(x=data_vals, name="IQR Box", marker_color="#DC2626", line_color="#2563EB", boxpoints="outliers"), row=1, col=1)
-                fig_st.add_trace(go.Histogram(x=data_vals, name="Histogram", marker_color="#2563EB", opacity=0.82), row=2, col=1)
+                fig_st.add_trace(go.Box(x=data_vals, name="IQR Box", marker_color="#EF4444", line_color="#3B82F6", boxpoints="outliers"), row=1, col=1)
+                fig_st.add_trace(go.Histogram(x=data_vals, name="Histogram", marker_color="#3B82F6", opacity=0.82), row=2, col=1)
                 _apply_plot_theme(fig_st, "Distribution Histogram & IQR Box Plot", "Value", "Count", is_dark)
                 fig_st.update_layout(showlegend=False)
                 st.plotly_chart(fig_st, use_container_width=True)
