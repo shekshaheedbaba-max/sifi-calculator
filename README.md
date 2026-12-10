@@ -1,6 +1,6 @@
 # ⚡ SIFI Calculator — Applied Math & Engineering Suite
 
-[![Streamlit App](https://img.shields.io/badge/Streamlit-Live%20App%20URL%20Placeholder-FF4B4B?style=flat-square&logo=streamlit)](https://your-streamlit-app-url.streamlit.app)
+[![Streamlit App](https://img.shields.io/badge/Streamlit-Live%20Demo-FF4B4B?style=flat-square&logo=streamlit)](https://sifi-calculator.streamlit.app/)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python)](https://www.python.org/)
 [![SymPy](https://img.shields.io/badge/SymPy-CAS-3B5526?style=flat-square)](https://www.sympy.org/)
 [![Plotly](https://img.shields.io/badge/Plotly-Interactive%20Charts-3F4F75?style=flat-square)](https://plotly.com/)
